@@ -1,19 +1,22 @@
 # aspa-validation
 
-Hourly ASPA checks built from the other aspa-monitor datasets, published as GitHub Releases. The first output is
-**ASPA hygiene**: for every ASPA, its declared providers compared with the upstreams seen in BGP.
+Hourly ASPA checks built from the other aspa-monitor datasets, published as GitHub Releases:
+- **ASPA hygiene** (`hygiene.json.gz`): for every ASPA, its declared providers compared with the upstreams seen in BGP.
+- **ASPA-invalid pairs** (`invalid_pairs.json.gz`): every path in our feeds verified against ASPA, and the
+  customer / provider pairs that make paths Invalid.
 
 | Repo | Role |
 |---|---|
 | ris-routing-data | RIS / RouteViews table dumps + updates → routes / paths / adjacency |
 | rpki-aspa-data | Validated RPKI: ASPAs (with RIR tags), VRPs, ASPA history |
-| **aspa-validation** (this) | Combines both: ASPA hygiene (more checks later) |
+| **aspa-validation** (this) | Combines both: ASPA hygiene, ASPA-invalid pairs |
 | aspa-monitor.github.io | The web portal |
 
 ## Getting the data
 ```
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/manifest.json
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/hygiene.json.gz
+https://github.com/aspa-monitor/aspa-validation/releases/download/latest/invalid_pairs.json.gz
 ```
 Each run is also kept as `snapshot-YYYYMMDD-HHMM-IST` (named after the routing snapshot it used) for 7 days.
 `manifest.json` lists the inputs, counts and every asset with size and SHA-256, plus `schema_version` (`1`).
@@ -49,14 +52,34 @@ sorted by ASN. Each entry:
 
 | Field | Meaning |
 |---|---|
-| `asn`, `rir`, `cc` | the customer AS, the registry that delegated it (`afrinic`, `apnic`, `arin`, `lacnic`, `ripencc`; NIR ASNs are `apnic` or `lacnic`) and its country |
-| `tas` | RIR trust anchor(s) of the ASPA, from rpki-aspa-data |
-| `group`, `evidence` | see Method; `evidence` is `null` when nothing is missing |
-| `declared` | `[{asn, rel, seen}]`: ASPA providers, their CAIDA relationship, whether seen as an upstream |
-| `observed` | `[{asn, rel, declared, routes, share, feeds, evidence, first_observed}]`, most routes first. `routes`: routes (IPv4 + IPv6, summed over feeds) where this neighbour received the route directly from the AS; `share`: of all the AS's observed routes; `feeds`: feeds that saw the hop; `first_observed`: the first run of this repo that saw the hop (carried forward each hour, so it starts at the first run, 2026-11-28) |
+| `asn`, `rir`, `cc` | the customer AS (integer), the registry that delegated it (`afrinic`, `apnic`, `arin`, `lacnic`, `ripencc`; NIR ASNs are `apnic` or `lacnic`; `unknown` if not delegated) and its country (ISO 3166 alpha-2, uppercase; `ZZ` if unknown). `counts.by_rir` / `by_cc` use the same values |
+| `tas` | RIR trust anchor(s) the ASPA is published under, in the same vocabulary as `rir` (rpki-aspa-data's TAL name `ripe` becomes `ripencc`) |
+| `group`, `evidence` | see Method; `evidence` is `null` when nothing is missing. An `as0` ASPA keeps group `as0` even when upstreams are seen; `observed` and `missing` are still filled |
+| `declared` | `[{asn, rel, seen}]`, sorted by ASN: ASPA providers, their CAIDA relationship (`as0` for AS0), whether seen as an upstream |
+| `observed` | `[{asn, rel, declared, routes, share, feeds, evidence, first_observed}]`, most routes first. sorted by `routes` (most first), then ASN. `routes`: routes (IPv4 + IPv6, summed over feeds) where this neighbour received the route directly from the AS; `share`: `routes` divided by the sum of `routes` over all of the AS's observed neighbours (so: the share of all routes that any neighbour received directly from this AS, over all feeds, including routes it transits for others); `feeds`: feeds that saw the hop; `first_observed`: the first run of this repo that saw the hop (carried forward each hour, so it starts at the first run, 2026-11-28) |
 | `missing`, `missing_unknown_rel`, `declared_not_seen` | ASN lists, see Method |
 | `origin_routes` | routes the AS originates, over all feeds |
 | `aspa` | `{first_seen, last_change, changes}` from rpki-aspa-data's ASPA history (`null` until it is available); back-filled dates are precise to a week |
+
+## invalid_pairs.json.gz
+Every unflagged path in every feed is verified with ASPA (draft-ietf-sidrops-aspa-verification, the "downstream"
+procedure used for route collector data, as BGPKIT and Cloudflare Radar do; `pipeline/validation/aspapath.py` is a
+port of the portal's `aspapath.js`, so both give the same verdicts). Paths are prepend-collapsed; paths with a flag are
+not verified. An Invalid path breaks at two places: where the climb from the origin stops and where the climb from the
+collector peer stops. Each gives a pair:
+
+| Field | Meaning |
+|---|---|
+| `customer`, `provider` | `customer`'s ASPA does not list `provider` (integers) |
+| `side` | `origin`: the customer **sent** the route to the provider (the climb from the origin stops here; this is "the hop C → P breaks the path"). `peer`: the customer **received** the route from the provider (the climb down from the collector peer stops here). Peer-side pairs are often our own feeds' peers at an ordinary peering link above the real break, so lists of "invalid pairs" should normally use `side == "origin"` |
+| `invalid_paths` | distinct AS paths (peer included) Invalid with this pair, over all feeds |
+| `routes` | prefix × feed entries with those paths |
+| `feeds` | feeds with at least one such path (a pair seen in one feed may be one network's view only) |
+| `first_observed` | first run of this repo that saw the pair (IST, carried forward) |
+| `customer_cc`, `customer_rir` | the customer's country and registry, same values as in hygiene |
+
+Sorted by `invalid_paths`, then `routes` (both descending). Top level: `counts` with `pairs`, `paths_verified`,
+`path_verdicts` (`valid` / `invalid` / `unknown` paths), `invalid_pairs_by_rir`, `invalid_pairs_by_cc`.
 
 ## Caveats
 - **Collector visibility:** we see only the paths our feeds receive. An upstream that carries a network's traffic but is
@@ -72,13 +95,13 @@ sorted by ASN. Each entry:
 The aspa-scheduler Worker starts `validation.yml` at `:20` IST (after ris-routing-data at `:50` and rpki-aspa-data at
 `:00`); the workflow's own GitHub cron (`50 * * * *` UTC) is a backup. It runs the tests, fetches the inputs
 (`python -m pipeline.validation.fetch`), downloads the previous `hygiene.json.gz` to keep each hop's
-`first_observed`, computes the result (`python -m pipeline.validation.hygiene`), publishes the releases and commits
-`latest/manifest.json`.
+`first_observed` (and each pair's), computes both results (`python -m pipeline.validation.run`, about 15 s),
+publishes the releases and commits `latest/manifest.json`.
 
 ## Running locally
 Python 3.11+, standard library only.
 ```
 python -m pipeline.validation.fetch --inputs inputs --caida-cache caida
-python -m pipeline.validation.hygiene --inputs inputs --out dist --latest latest
+python -m pipeline.validation.run --inputs inputs --previous prev --out dist --latest latest
 python -m unittest discover -s tests -t .
 ```

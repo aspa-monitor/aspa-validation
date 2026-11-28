@@ -49,20 +49,22 @@ jobs:
           key: caida-${{ hashFiles('caida/*') }}
         continue-on-error: true    # same file as an existing cache: nothing to save
 
-      - name: Fetch previous result (keeps first_observed of each hop)
+      - name: Fetch previous result (keeps first_observed of each hop and pair)
         run: |
           mkdir -p prev
-          curl -sSfL --retry 3 -o prev/hygiene.json.gz "$LATEST_URL/hygiene.json.gz" || { echo "no previous result"; rm -f prev/hygiene.json.gz; }
+          for f in hygiene.json.gz invalid_pairs.json.gz; do
+            curl -sSfL --retry 3 -o "prev/$f" "$LATEST_URL/$f" || { echo "no previous $f"; rm -f "prev/$f"; }
+          done
 
-      - name: ASPA hygiene
+      - name: ASPA hygiene and invalid pairs
         id: run
         run: |
           set -o pipefail
-          python -m pipeline.validation.hygiene --inputs inputs --previous prev/hygiene.json.gz --out dist --latest latest | tee run.log
+          python -m pipeline.validation.run --inputs inputs --previous prev --out dist --latest latest | tee run.log
           as_of=$(python -c 'import json;print(json.load(open("dist/manifest.json"))["as_of"])')
           echo "tag=snapshot-$(date -d "$as_of" +%Y%m%d-%H%M)-IST" >> "$GITHUB_OUTPUT"
           echo "as_of_text=$(date -d "$as_of" '+%Y-%m-%d %H:%M IST')" >> "$GITHUB_OUTPUT"
-          { echo "## ASPA hygiene (routing as of $(date -d "$as_of" '+%Y-%m-%d %H:%M IST'))"; echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## ASPA validation (routing as of $(date -d "$as_of" '+%Y-%m-%d %H:%M IST'))"; echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish releases
         env:
@@ -70,7 +72,7 @@ jobs:
           TAG: ${{ steps.run.outputs.tag }}
           AS_OF: ${{ steps.run.outputs.as_of_text }}
         run: |
-          notes="ASPA hygiene for routing data as of ${AS_OF}: each ASPA's declared providers vs upstreams seen in ris-routing-data, with CAIDA AS relationships. See manifest.json."
+          notes="ASPA validation for routing data as of ${AS_OF}: hygiene (each ASPA's declared providers vs upstreams seen in ris-routing-data, with CAIDA AS relationships) and ASPA-invalid pairs. See manifest.json."
           # One snapshot per RIS routing snapshot: a second run on the same routing data only updates latest.
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" dist/* --title "$TAG" --notes "$notes" --latest=false

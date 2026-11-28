@@ -1,6 +1,6 @@
 """ASPA hygiene: compare each ASPA's declared providers with the upstreams seen in BGP.
 
-  python -m pipeline.validation.hygiene --inputs inputs --previous prev/hygiene.json.gz --out dist
+  (run by pipeline.validation.run, which also writes invalid_pairs.json.gz and manifest.json)
 
 inputs/ (fetched by pipeline.validation.fetch):
   ris-manifest.json, <source>_paths.tsv.gz     ris-routing-data "latest" (one paths file per feed)
@@ -22,12 +22,9 @@ Method (same as the first-pass APRICOT 2027 analysis):
 """
 from __future__ import annotations
 
-import argparse
 import bz2
 import gzip
-import hashlib
 import json
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -35,6 +32,9 @@ from pipeline.validation.timefmt import now_ist
 
 SCHEMA_VERSION = 1
 STRONG, PARTIAL = 2 / 3, 1 / 4
+# One RIR vocabulary everywhere: the NRO registry names. rpki-aspa-data's tas use TAL names (ripe → ripencc).
+TA_TO_REGISTRY = {"afrinic": "afrinic", "apnic": "apnic", "arin": "arin", "lacnic": "lacnic", "ripe": "ripencc"}
+UNKNOWN_RIR, UNKNOWN_CC = "unknown", "ZZ"
 CAIDA_CITATION = "The CAIDA AS Relationships Dataset, {date}, https://www.caida.org/catalog/datasets/as-relationships/"
 
 
@@ -187,8 +187,10 @@ def build(aspas_doc: dict, history: dict | None, paths: list[Path], rels: Relati
     rows = []
     for asn in sorted(aspas):
         a = aspas[asn]
-        reg, cc = delegations.get(asn, (None, None))
-        row = {"asn": asn, "rir": reg, "cc": cc, "tas": a.get("tas")}
+        reg, cc = delegations.get(asn, (UNKNOWN_RIR, UNKNOWN_CC))
+        tas = a.get("tas")
+        row = {"asn": asn, "rir": reg, "cc": cc,
+               "tas": [TA_TO_REGISTRY.get(t, t) for t in tas] if tas is not None else None}
         row.update(classify(asn, a["providers"], up.get(asn, Counter()), feeds.get(asn, Counter()), rels,
                             len(paths), prev_first.get(asn, {}), now))
         row["origin_routes"] = origin_routes.get(asn, 0)
@@ -198,8 +200,8 @@ def build(aspas_doc: dict, history: dict | None, paths: list[Path], rels: Relati
     by_rir: dict[str, Counter] = defaultdict(Counter)
     by_cc: dict[str, Counter] = defaultdict(Counter)
     for r in rows:
-        by_rir[r["rir"] or "unknown"][r["group"]] += 1
-        by_cc[r["cc"] or "ZZ"][r["group"]] += 1
+        by_rir[r["rir"]][r["group"]] += 1
+        by_cc[r["cc"]][r["group"]] += 1
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": now,
@@ -213,69 +215,3 @@ def build(aspas_doc: dict, history: dict | None, paths: list[Path], rels: Relati
                    "by_cc": {k: dict(sorted(v.items())) for k, v in sorted(by_cc.items())}},
         "asns": rows,
     }
-
-
-# ---------------------------------------------------------------------------- CLI
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--inputs", type=Path, default=Path("inputs"))
-    ap.add_argument("--previous", type=Path)
-    ap.add_argument("--out", type=Path, default=Path("dist"))
-    ap.add_argument("--latest", type=Path, default=Path("latest"))
-    args = ap.parse_args()
-    i = args.inputs
-
-    ris = json.loads((i / "ris-manifest.json").read_text())
-    if ris.get("schema_version") != 1:
-        sys.exit(f"ris-routing-data schema_version {ris.get('schema_version')} not supported")
-    paths = [i / s["files"]["paths"]["asset"] for s in ris["sources"]]
-    aspas_doc = json.loads((i / "aspas.json").read_text())
-    if aspas_doc.get("schema_version") != 1:
-        sys.exit(f"rpki-aspa-data schema_version {aspas_doc.get('schema_version')} not supported")
-    history = None
-    if (i / "aspa-history.json.gz").exists():
-        with gzip.open(i / "aspa-history.json.gz", "rt") as f:
-            history = json.load(f)
-        if history.get("schema_version") != 1:
-            history = None
-    caida = sorted(i.glob("*.as-rel2.txt.bz2"))[-1]
-    caida_date = caida.name.split(".")[0]
-    previous = None
-    if args.previous and args.previous.exists():
-        with gzip.open(args.previous, "rt") as f:
-            previous = json.load(f)
-        if previous.get("schema_version") != SCHEMA_VERSION:
-            previous = None
-    nro = i / "nro-delegated-stats"
-    inputs = {
-        "ris_as_of": ris["as_of"], "rpki_as_of": aspas_doc["as_of"],
-        "aspa_history_as_of": history["as_of"] if history else None,
-        "caida_file": f"{caida_date}.as-rel2",
-        "caida_citation": CAIDA_CITATION.format(date=f"{caida_date[:4]}-{caida_date[4:6]}"),
-        "nro_stats_line": nro.open().readline().strip(),
-        "feeds": [s["name"] for s in ris["sources"]],
-    }
-    doc = build(aspas_doc, history, paths, Relations.read(caida), read_delegations(nro), previous, inputs)
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / "hygiene.json.gz"
-    with gzip.open(out, "wt", compresslevel=9) as f:
-        f.write(json.dumps(doc, separators=(",", ":")) + "\n")
-    manifest = {"schema_version": SCHEMA_VERSION, "generated_at": doc["generated_at"], "as_of": doc["as_of"],
-                "inputs": inputs, "counts": {k: doc["counts"][k] for k in ("asns", "by_group", "by_evidence")},
-                "files": {"hygiene": {"asset": out.name, "bytes": out.stat().st_size, "sha256": _sha256(out)}}}
-    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    args.latest.mkdir(parents=True, exist_ok=True)
-    (args.latest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(json.dumps(manifest["counts"], indent=1))
-    ap_rows = [r for r in doc["asns"] if r["rir"] == "apnic"]
-    print("apnic:", dict(Counter(r["group"] for r in ap_rows)))
-
-
-if __name__ == "__main__":
-    main()

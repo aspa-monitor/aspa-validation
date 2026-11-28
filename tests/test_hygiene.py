@@ -101,7 +101,17 @@ class TestBuild(unittest.TestCase):
         a, b = doc["asns"]
         self.assertEqual(a["aspa"], {"first_seen": "F", "last_change": "L", "changes": 1})
         self.assertIsNone(b["aspa"])
-        self.assertEqual((b["rir"], b["tas"], b["missing"]), ("ripencc", ["ripe"], [174]))
+        self.assertEqual((b["rir"], b["tas"], b["missing"]), ("ripencc", ["ripencc"], [174]))  # TAL ripe → ripencc
+
+    def test_undelegated_asn_and_as0_keeps_observed(self):
+        tmp = Path(tempfile.mkdtemp())
+        f = _paths(tmp, "a.tsv.gz", [("7018 3356 64500", "", 1, 0)])
+        aspas = {"as_of": "A", "aspas": [{"customer_asn": 64500, "providers": [0], "tas": ["arin"]}]}
+        doc = hy.build(aspas, None, [f], _rels("3356|64500|-1|bgp\n"), {}, None, {})
+        r = doc["asns"][0]
+        self.assertEqual((r["rir"], r["cc"], r["group"], r["missing"]), ("unknown", "ZZ", "as0", [3356]))
+        self.assertEqual(r["observed"][0]["asn"], 3356)
+        self.assertEqual(doc["counts"]["by_cc"], {"ZZ": {"as0": 1}})
 
 
 if __name__ == "__main__":

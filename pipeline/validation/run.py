@@ -1,0 +1,112 @@
+"""One validation run: ASPA hygiene and ASPA-invalid pairs from the fetched inputs.
+
+  python -m pipeline.validation.run --inputs inputs --previous prev --out dist --latest latest
+
+--previous holds the previous run's hygiene.json.gz and invalid_pairs.json.gz (either may be missing); they carry
+each hop's and each pair's first_observed forward.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+from pipeline.validation import hygiene, invalid_pairs
+
+SCHEMA_VERSION = 1
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _read_gz(path: Path) -> dict | None:
+    if not path or not path.exists():
+        return None
+    with gzip.open(path, "rt") as f:
+        doc = json.load(f)
+    return doc if doc.get("schema_version") == SCHEMA_VERSION else None
+
+
+def _write_gz(doc: dict, path: Path) -> None:
+    with gzip.open(path, "wt", compresslevel=9) as f:
+        f.write(json.dumps(doc, separators=(",", ":")) + "\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--inputs", type=Path, default=Path("inputs"))
+    ap.add_argument("--previous", type=Path, default=Path("prev"))
+    ap.add_argument("--out", type=Path, default=Path("dist"))
+    ap.add_argument("--latest", type=Path, default=Path("latest"))
+    args = ap.parse_args()
+    i = args.inputs
+
+    ris = json.loads((i / "ris-manifest.json").read_text())
+    if ris.get("schema_version") != 1:
+        sys.exit(f"ris-routing-data schema_version {ris.get('schema_version')} not supported")
+    paths = [i / s["files"]["paths"]["asset"] for s in ris["sources"]]
+    aspas_doc = json.loads((i / "aspas.json").read_text())
+    if aspas_doc.get("schema_version") != 1:
+        sys.exit(f"rpki-aspa-data schema_version {aspas_doc.get('schema_version')} not supported")
+    history = _read_gz(i / "aspa-history.json.gz")
+    caida = sorted(i.glob("*.as-rel2.txt.bz2"))[-1]
+    caida_date = caida.name.split(".")[0]
+    nro = i / "nro-delegated-stats"
+    inputs = {
+        "ris_as_of": ris["as_of"], "rpki_as_of": aspas_doc["as_of"],
+        "aspa_history_as_of": history["as_of"] if history else None,
+        "caida_file": f"{caida_date}.as-rel2",
+        "caida_citation": hygiene.CAIDA_CITATION.format(date=f"{caida_date[:4]}-{caida_date[4:6]}"),
+        "nro_stats_line": nro.open().readline().strip(),
+        "feeds": [s["name"] for s in ris["sources"]],
+    }
+    delegations = hygiene.read_delegations(nro)
+
+    # --- hygiene
+    prev_h = _read_gz(args.previous / "hygiene.json.gz")
+    hyg = hygiene.build(aspas_doc, history, paths, hygiene.Relations.read(caida), delegations, prev_h, inputs)
+    now = hyg["generated_at"]
+
+    # --- invalid pairs
+    aspa_sets = {int(a["customer_asn"]): set(a["providers"]) for a in aspas_doc["aspas"]}
+    pairs, verdicts = invalid_pairs.compute(paths, aspa_sets)
+    prev_p = _read_gz(args.previous / "invalid_pairs.json.gz")
+    first = {(r["customer"], r["provider"], r["side"]): r["first_observed"]
+             for r in (prev_p or {}).get("invalid_pairs", []) if "side" in r}
+    prow = invalid_pairs.rows(pairs, delegations, first, now)
+    by_rir, by_cc = Counter(r["customer_rir"] for r in prow), Counter(r["customer_cc"] for r in prow)
+    inv = {
+        "schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"], "inputs": inputs,
+        "feeds_total": len(paths),
+        "counts": {"pairs": len(prow), "paths_verified": sum(verdicts.values()), "path_verdicts": verdicts,
+                   "invalid_pairs_by_rir": dict(sorted(by_rir.items())), "invalid_pairs_by_cc": dict(sorted(by_cc.items()))},
+        "invalid_pairs": prow,
+    }
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for key, name, doc in (("hygiene", "hygiene.json.gz", hyg), ("invalid_pairs", "invalid_pairs.json.gz", inv)):
+        _write_gz(doc, args.out / name)
+        files[key] = {"asset": name, "bytes": (args.out / name).stat().st_size, "sha256": _sha256(args.out / name)}
+    manifest = {"schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"],
+                "inputs": inputs,
+                "counts": {"asns": hyg["counts"]["asns"], "by_group": hyg["counts"]["by_group"],
+                           "by_evidence": hyg["counts"]["by_evidence"], "invalid_pairs": len(prow),
+                           "path_verdicts": verdicts},
+                "files": files}
+    for d in (args.out, args.latest):
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(json.dumps(manifest["counts"], indent=1))
+    print("apnic hygiene:", dict(Counter(r["group"] for r in hyg["asns"] if r["rir"] == "apnic")))
+    print("top invalid pairs:", [(r["customer"], r["provider"], r["side"], r["invalid_paths"]) for r in prow[:8]])
+    print("pairs by side:", dict(Counter(r["side"] for r in prow)))
+
+
+if __name__ == "__main__":
+    main()
