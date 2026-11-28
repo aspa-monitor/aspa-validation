@@ -1,0 +1,112 @@
+name: ASPA validation
+
+on:
+  schedule:
+    - cron: "50 * * * *"   # GitHub cron is always UTC: :50 UTC = :20 IST, after RIS (:50 IST) and RPKI (:00 IST) (backup; the aspa-scheduler Worker also starts it)
+  workflow_dispatch:
+
+concurrency:
+  group: aspa-validation
+  cancel-in-progress: false
+
+permissions:
+  contents: write          # releases + commit latest/
+  actions: write           # caches
+
+env:
+  TZ: Asia/Kolkata         # every time shown in logs, tags and messages is IST
+  RETENTION_DAYS: 7
+  LATEST_URL: https://github.com/aspa-monitor/aspa-validation/releases/download/latest
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Restore CAIDA file
+        uses: actions/cache/restore@v4
+        with:
+          path: caida
+          key: caida-${{ github.run_id }}
+          restore-keys: caida-
+
+      - name: Fetch inputs
+        run: python -m pipeline.validation.fetch --inputs inputs --caida-cache caida
+
+      - name: Save CAIDA file
+        uses: actions/cache/save@v4
+        with:
+          path: caida
+          key: caida-${{ hashFiles('caida/*') }}
+        continue-on-error: true    # same file as an existing cache: nothing to save
+
+      - name: Fetch previous result (keeps first_observed of each hop)
+        run: |
+          mkdir -p prev
+          curl -sSfL --retry 3 -o prev/hygiene.json.gz "$LATEST_URL/hygiene.json.gz" || { echo "no previous result"; rm -f prev/hygiene.json.gz; }
+
+      - name: ASPA hygiene
+        id: run
+        run: |
+          set -o pipefail
+          python -m pipeline.validation.hygiene --inputs inputs --previous prev/hygiene.json.gz --out dist --latest latest | tee run.log
+          as_of=$(python -c 'import json;print(json.load(open("dist/manifest.json"))["as_of"])')
+          echo "tag=snapshot-$(date -d "$as_of" +%Y%m%d-%H%M)-IST" >> "$GITHUB_OUTPUT"
+          echo "as_of_text=$(date -d "$as_of" '+%Y-%m-%d %H:%M IST')" >> "$GITHUB_OUTPUT"
+          { echo "## ASPA hygiene (routing as of $(date -d "$as_of" '+%Y-%m-%d %H:%M IST'))"; echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.run.outputs.tag }}
+          AS_OF: ${{ steps.run.outputs.as_of_text }}
+        run: |
+          notes="ASPA hygiene for routing data as of ${AS_OF}: each ASPA's declared providers vs upstreams seen in ris-routing-data, with CAIDA AS relationships. See manifest.json."
+          # One snapshot per RIS routing snapshot: a second run on the same routing data only updates latest.
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" dist/* --title "$TAG" --notes "$notes" --latest=false
+          fi
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --title "latest" --notes "$notes" --latest
+          fi
+          gh release edit latest --notes "$notes"
+          gh release upload latest dist/* --clobber
+
+      - name: Commit latest/ metadata
+        env:
+          AS_OF: ${{ steps.run.outputs.as_of_text }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a latest "$RUNNER_TEMP/latest"
+          git fetch -q origin main && git reset -q --hard origin/main
+          rm -rf latest && cp -a "$RUNNER_TEMP/latest" latest
+          git add -A latest
+          if ! git diff --cached --quiet; then
+            git commit -m "validation ${AS_OF}"
+            git push origin HEAD:main
+          fi
+
+      - name: Prune old releases
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff=$(date -d "-${RETENTION_DAYS} days" +%Y%m%d-%H%M)
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep '^snapshot-' | while read -r tag; do
+            stamp=${tag#snapshot-}; stamp=${stamp%-IST}
+            if [[ "$stamp" < "$cutoff" ]]; then
+              echo "deleting $tag"; gh release delete "$tag" --cleanup-tag --yes
+            fi
+          done
+          gh cache list --key caida- --sort created_at --order desc --limit 100 --json id --jq '.[].id' \
+            | tail -n +3 | xargs -r -n1 gh cache delete
