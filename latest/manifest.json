@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T20:08:08+05:30",
+  "as_of": "2026-11-28T19:45:00+05:30",
+  "inputs": {
+    "ris_as_of": "2026-11-28T19:45:00+05:30",
+    "rpki_as_of": "2026-11-28T20:03:01+05:30",
+    "aspa_history_as_of": null,
+    "caida_file": "20261101.as-rel2",
+    "caida_citation": "The CAIDA AS Relationships Dataset, 2026-11, https://www.caida.org/catalog/datasets/as-relationships/",
+    "nro_stats_line": "2|nro|20261128|776791|19821213|20261128|+0000",
+    "feeds": [
+      "rrc00_AS7018",
+      "rrc00_AS3549",
+      "rrc00_AS3333",
+      "rrc00_AS4608",
+      "rrc00_AS24482",
+      "rrc06_AS4777",
+      "rrc23_AS3491",
+      "rrc03_AS6453",
+      "rrc25_AS1221",
+      "route-views.eqix_AS6939",
+      "route-views.napafrica_AS37468",
+      "route-views.napafrica_AS30844",
+      "route-views8_AS151704",
+      "route-views8_AS174",
+      "rrc26_AS200612",
+      "rrc01_AS3257"
+    ]
+  },
+  "counts": {
+    "asns": 4367,
+    "by_group": {
+      "as0": 72,
+      "match": 2064,
+      "not_visible": 373,
+      "over_declared_only": 1626,
+      "under_and_over": 148,
+      "under_declared": 84
+    },
+    "by_evidence": {
+      "none": 4133,
+      "partial": 43,
+      "strong": 146,
+      "weak": 45
+    }
+  },
+  "files": {
+    "hygiene": {
+      "asset": "hygiene.json.gz",
+      "bytes": 241698,
+      "sha256": "664d362893a222d3c4c6235fda518ecf24d405fbc0a12a25536c313c196debb4"
+    }
+  }
+}
