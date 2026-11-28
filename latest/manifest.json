@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T02:20:45+05:30",
-  "as_of": "2026-11-29T01:45:00+05:30",
+  "generated_at": "2026-11-29T03:20:51+05:30",
+  "as_of": "2026-11-29T02:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-11-29T01:45:00+05:30",
-    "rpki_as_of": "2026-11-29T02:03:02+05:30",
+    "ris_as_of": "2026-11-29T02:45:00+05:30",
+    "rpki_as_of": "2026-11-29T03:02:48+05:30",
     "aspa_history_as_of": null,
     "caida_file": "20261101.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-11, https://www.caida.org/catalog/datasets/as-relationships/",
@@ -33,41 +33,41 @@
     "asns": 4367,
     "by_group": {
       "as0": 72,
-      "match": 2067,
-      "not_visible": 369,
-      "over_declared_only": 1626,
-      "under_and_over": 147,
+      "match": 2068,
+      "not_visible": 370,
+      "over_declared_only": 1625,
+      "under_and_over": 146,
       "under_declared": 86
     },
     "by_evidence": {
-      "none": 4132,
+      "none": 4133,
       "partial": 39,
-      "strong": 144,
+      "strong": 143,
       "weak": 52
     },
-    "invalid_pairs": 973,
+    "invalid_pairs": 972,
     "path_verdicts": {
-      "valid": 111093,
-      "invalid": 5879,
-      "unknown": 2528994
+      "valid": 111053,
+      "invalid": 5883,
+      "unknown": 2529269
     },
     "invalid_pair_details_mismatched": 0
   },
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 242965,
-      "sha256": "34a87f765d7966f5e2ef97e7b0eb24f2491cca81b51eac3a5ca5e01bfd124364"
+      "bytes": 242956,
+      "sha256": "ad4fb7df0de65d10c858ca9c9110b066f5c7e53d01f75c9cc81a92fb328f9c5f"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 11578,
-      "sha256": "29c9899c99522afefe284a249b6f7e2e42ccda83481bf488df2592af15931052"
+      "bytes": 11564,
+      "sha256": "e4192b0e12f169eaeb9d6b4ba5077361ab2c624a91a35d1b4377f83e6991485b"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 147077,
-      "sha256": "a1af6c184a930492a31a3167aea639573311137cbdaa108c8a2a2a84cdeb6aed"
+      "bytes": 147262,
+      "sha256": "59eab526b259ccf1f1165c2df3bad7d1a3b5a63305061ac9e0aeaa217f92873e"
     }
   }
 }
