@@ -17,13 +17,14 @@ Hourly ASPA checks built from the other aspa-monitor datasets, published as GitH
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/manifest.json
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/hygiene.json.gz
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/invalid_pairs.json.gz
+https://github.com/aspa-monitor/aspa-validation/releases/download/latest/invalid_pair_details.json.gz
 ```
 Each run is also kept as `snapshot-YYYYMMDD-HHMM-IST` (named after the routing snapshot it used) for 7 days.
 `manifest.json` lists the inputs, counts and every asset with size and SHA-256, plus `schema_version` (`1`).
 `latest/manifest.json` in this repo is the newest copy.
 
 ## Inputs
-- **Routing:** every feed in ris-routing-data's `latest` release (`<source>_paths.tsv.gz`, checked against its manifest).
+- **Routing:** every feed in ris-routing-data's `latest` release (`<source>_paths.tsv.gz` and `<source>_routes.tsv.gz`, checked against its manifest).
 - **ASPAs:** rpki-aspa-data's `aspas.json`, and `aspa-history.json.gz` for each ASPA's age.
 - **AS relationships:** CAIDA serial-2 `as-rel2`, the newest monthly file available. Cite as:
   The CAIDA AS Relationships Dataset, <month used>, https://www.caida.org/catalog/datasets/as-relationships/
@@ -80,6 +81,18 @@ collector peer stops. Each gives a pair:
 
 Sorted by `invalid_paths`, then `routes` (both descending). Top level: `counts` with `pairs`, `paths_verified`,
 `path_verdicts` (`valid` / `invalid` / `unknown` paths), `invalid_pairs_by_rir`, `invalid_pairs_by_cc`.
+
+## invalid_pair_details.json.gz
+The paths and routes behind every `side == "origin"` pair, for the portal's expandable rows:
+`{schema_version, generated_at, as_of, side: "origin", pairs: {"<customer>-<provider>": {paths, routes}}}`.
+- `paths`: `[{path, routes, feeds}]`, sorted by `routes` (most first). `path` is the prepend-collapsed path as verified
+  (collector peer first, origin last); `routes` is prefix × feed entries with it; `feeds` are ris-routing-data source
+  names.
+- `routes`: `[[prefix, feed, path_index], …]`, every route behind the pair, sorted by `path_index`, then prefix;
+  `path_index` points into `paths`.
+- The same pairs and numbers as `invalid_pairs.json.gz`: `len(paths) == invalid_paths` and `len(routes) == routes`
+  (`manifest.json` `counts.invalid_pair_details_mismatched` must be 0).
+The prefixes come from each feed's `<source>_routes.tsv.gz`, so a run also downloads those.
 
 ## Caveats
 - **Collector visibility:** we see only the paths our feeds receive. An upstream that carries a network's traffic but is

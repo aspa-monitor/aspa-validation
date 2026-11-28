@@ -50,6 +50,8 @@ def main() -> None:
     if ris.get("schema_version") != 1:
         sys.exit(f"ris-routing-data schema_version {ris.get('schema_version')} not supported")
     paths = [i / s["files"]["paths"]["asset"] for s in ris["sources"]]
+    routes_files = [i / s["files"]["routes"]["asset"] for s in ris["sources"]]
+    feed_names = [s["name"] for s in ris["sources"]]
     aspas_doc = json.loads((i / "aspas.json").read_text())
     if aspas_doc.get("schema_version") != 1:
         sys.exit(f"rpki-aspa-data schema_version {aspas_doc.get('schema_version')} not supported")
@@ -87,17 +89,23 @@ def main() -> None:
                    "invalid_pairs_by_rir": dict(sorted(by_rir.items())), "invalid_pairs_by_cc": dict(sorted(by_cc.items()))},
         "invalid_pairs": prow,
     }
+    det = invalid_pairs.details(pairs, routes_files, feed_names, side="origin")
+    mismatched = [k for k, r in ((f"{r['customer']}-{r['provider']}", r) for r in prow if r["side"] == "origin")
+                  if len(det[k]["paths"]) != r["invalid_paths"] or len(det[k]["routes"]) != r["routes"]]
+    details_doc = {"schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"],
+                   "side": "origin", "pairs": det}
 
     args.out.mkdir(parents=True, exist_ok=True)
     files = {}
-    for key, name, doc in (("hygiene", "hygiene.json.gz", hyg), ("invalid_pairs", "invalid_pairs.json.gz", inv)):
+    for key, name, doc in (("hygiene", "hygiene.json.gz", hyg), ("invalid_pairs", "invalid_pairs.json.gz", inv),
+                           ("invalid_pair_details", "invalid_pair_details.json.gz", details_doc)):
         _write_gz(doc, args.out / name)
         files[key] = {"asset": name, "bytes": (args.out / name).stat().st_size, "sha256": _sha256(args.out / name)}
     manifest = {"schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"],
                 "inputs": inputs,
                 "counts": {"asns": hyg["counts"]["asns"], "by_group": hyg["counts"]["by_group"],
                            "by_evidence": hyg["counts"]["by_evidence"], "invalid_pairs": len(prow),
-                           "path_verdicts": verdicts},
+                           "path_verdicts": verdicts, "invalid_pair_details_mismatched": len(mismatched)},
                 "files": files}
     for d in (args.out, args.latest):
         d.mkdir(parents=True, exist_ok=True)
@@ -106,6 +114,8 @@ def main() -> None:
     print("apnic hygiene:", dict(Counter(r["group"] for r in hyg["asns"] if r["rir"] == "apnic")))
     print("top invalid pairs:", [(r["customer"], r["provider"], r["side"], r["invalid_paths"]) for r in prow[:8]])
     print("pairs by side:", dict(Counter(r["side"] for r in prow)))
+    print(f"details: {len(det)} origin pairs, {sum(len(d['routes']) for d in det.values()):,} routes, "
+          f"{(args.out / 'invalid_pair_details.json.gz').stat().st_size:,} bytes gzipped; mismatched {mismatched[:5]}")
 
 
 if __name__ == "__main__":

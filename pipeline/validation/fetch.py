@@ -88,11 +88,12 @@ def main() -> None:
     get(f"{RIS}/manifest.json", i / "ris-manifest.json")
     ris = json.loads((i / "ris-manifest.json").read_text())
     for s in ris["sources"]:
-        meta = s["files"]["paths"]
-        dest = i / meta["asset"]
-        get(f"{RIS}/{meta['asset']}", dest)
-        if sha256(dest) != meta["sha256"]:  # "latest" can be mid-upload: a mismatch means try again later
-            sys.exit(f"{meta['asset']}: SHA-256 differs from ris-routing-data manifest.json")
+        for kind in ("paths", "routes"):  # routes: only for the prefixes behind invalid pairs
+            meta = s["files"][kind]
+            dest = i / meta["asset"]
+            get(f"{RIS}/{meta['asset']}", dest)
+            if sha256(dest) != meta["sha256"]:  # "latest" can be mid-upload: a mismatch means try again later
+                sys.exit(f"{meta['asset']}: SHA-256 differs from ris-routing-data manifest.json")
     get(f"{RPKI}/aspas.json", i / "aspas.json")
     get(f"{RPKI}/aspa-history.json.gz", i / "aspa-history.json.gz", optional=True)
     get(NRO, i / "nro-delegated-stats")
