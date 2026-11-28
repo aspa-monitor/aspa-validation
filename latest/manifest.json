@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T20:13:01+05:30",
-  "as_of": "2026-11-28T19:45:00+05:30",
+  "generated_at": "2026-11-28T21:20:46+05:30",
+  "as_of": "2026-11-28T20:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-11-28T19:45:00+05:30",
-    "rpki_as_of": "2026-11-28T20:03:01+05:30",
+    "ris_as_of": "2026-11-28T20:45:00+05:30",
+    "rpki_as_of": "2026-11-28T21:17:14+05:30",
     "aspa_history_as_of": null,
     "caida_file": "20261101.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-11, https://www.caida.org/catalog/datasets/as-relationships/",
@@ -18,6 +18,7 @@
       "rrc06_AS4777",
       "rrc23_AS3491",
       "rrc03_AS6453",
+      "rrc03_AS3320",
       "rrc25_AS1221",
       "route-views.eqix_AS6939",
       "route-views.napafrica_AS37468",
@@ -29,38 +30,38 @@
     ]
   },
   "counts": {
-    "asns": 4367,
+    "asns": 4368,
     "by_group": {
       "as0": 72,
-      "match": 2064,
-      "not_visible": 373,
-      "over_declared_only": 1626,
+      "match": 2071,
+      "not_visible": 372,
+      "over_declared_only": 1619,
       "under_and_over": 148,
-      "under_declared": 84
+      "under_declared": 86
     },
     "by_evidence": {
-      "none": 4133,
-      "partial": 43,
-      "strong": 146,
-      "weak": 45
+      "none": 4132,
+      "partial": 39,
+      "strong": 145,
+      "weak": 52
     },
-    "invalid_pairs": 943,
+    "invalid_pairs": 980,
     "path_verdicts": {
-      "valid": 107069,
-      "invalid": 5186,
-      "unknown": 2375882
+      "valid": 111184,
+      "invalid": 5893,
+      "unknown": 2528563
     }
   },
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 241758,
-      "sha256": "ae32027f86225a91e8f04b0b66c2a3f7ec0b0153e89c6438355b9d142294e11e"
+      "bytes": 242860,
+      "sha256": "c8a9db2cb09c0e97dcddfef9906b96b4b4aeac50908141db231845f9e9cf0211"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 11059,
-      "sha256": "77d549930afb244913ccd50ac2c28c4722f546178044274598a23bc305f00c93"
+      "bytes": 11637,
+      "sha256": "209965362a78a4fe62b83ad40f23fe4e61a20ec953ca2791c7f0b14ae899f3d3"
     }
   }
 }
