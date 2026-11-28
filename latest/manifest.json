@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T21:25:55+05:30",
-  "as_of": "2026-11-28T20:45:00+05:30",
+  "generated_at": "2026-11-28T23:20:43+05:30",
+  "as_of": "2026-11-28T22:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-11-28T20:45:00+05:30",
-    "rpki_as_of": "2026-11-28T21:17:14+05:30",
+    "ris_as_of": "2026-11-28T22:45:00+05:30",
+    "rpki_as_of": "2026-11-28T23:03:13+05:30",
     "aspa_history_as_of": null,
     "caida_file": "20261101.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-11, https://www.caida.org/catalog/datasets/as-relationships/",
@@ -30,44 +30,44 @@
     ]
   },
   "counts": {
-    "asns": 4368,
+    "asns": 4367,
     "by_group": {
       "as0": 72,
-      "match": 2071,
-      "not_visible": 372,
-      "over_declared_only": 1619,
+      "match": 2066,
+      "not_visible": 373,
+      "over_declared_only": 1622,
       "under_and_over": 148,
       "under_declared": 86
     },
     "by_evidence": {
-      "none": 4132,
+      "none": 4131,
       "partial": 39,
       "strong": 145,
       "weak": 52
     },
-    "invalid_pairs": 980,
+    "invalid_pairs": 976,
     "path_verdicts": {
-      "valid": 111184,
-      "invalid": 5893,
-      "unknown": 2528563
+      "valid": 111133,
+      "invalid": 5878,
+      "unknown": 2528650
     },
     "invalid_pair_details_mismatched": 0
   },
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 242863,
-      "sha256": "e7fa26d83b85ed8eee125da9110553872f2774b6b156e05c44eeda51e5a0ffde"
+      "bytes": 242784,
+      "sha256": "00159998d11511471cfb9e726a5f773793bee86938828fee85b088a4a3757ccb"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 11640,
-      "sha256": "355d33865ae98e341232a3fc149bba0a250e2630f2e94a50be4f37adb3ee1ddf"
+      "bytes": 11564,
+      "sha256": "65d8493179b20e08c60c238bf19b64fae9e6c115e207f82f9d1e7c1a4b8c956f"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 147175,
-      "sha256": "1a42ea467781142bf3d74ae7b75e4f7df2cb5d2bbfcde627eb069cfd8f18a293"
+      "bytes": 147163,
+      "sha256": "511013a9fb3a9d468b9d3455930492d8b83f04e121ba4364fda460b11502b1d6"
     }
   }
 }
