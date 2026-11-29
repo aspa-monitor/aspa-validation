@@ -45,6 +45,22 @@ class TestDetails(unittest.TestCase):
                                        ["2001:db8::/32", "f2", 1]])
         self.assertEqual((len(d["paths"]), len(d["routes"])), (rows[(1, 2, "origin")]["invalid_paths"],
                                                               rows[(1, 2, "origin")]["routes"]))
+        self.assertNotIn("prefixes", d)  # only with paths_files and aspas
+
+    def test_prefix_path_counts(self):
+        tmp = Path(tempfile.mkdtemp())
+        # 10.0.0.0/24: Invalid "3 2 1" in f1 and f2 (one distinct path), Unknown "5 1" in f2, flagged path in f1
+        a = _feed(tmp, "f1", [("p1", "3 2 1", 1, 0), ("fl", "3 6 1", 1, 0)],
+                  [("10.0.0.0/24", "p1"), ("10.0.0.0/24", "fl")])
+        b = _feed(tmp, "f2", [("q1", "3 2 1", 1, 0), ("q2", "5 1", 1, 0)],
+                  [("10.0.0.0/24", "q1"), ("10.0.0.0/24", "q2")])
+        with gzip.open(a[0], "rt") as f:  # mark "3 6 1" as flagged
+            text = f.read().replace("fl\t3 6 1\t3 6 1\t3\t1\t\t", "fl\t3 6 1\t3 6 1\t3\t1\tloop\t")
+        with gzip.open(a[0], "wt") as f:
+            f.write(text)
+        pairs, _ = ip.compute([a[0], b[0]], ASPAS)
+        det = ip.details(pairs, [a[1], b[1]], ["f1", "f2"], paths_files=[a[0], b[0]], aspas=ASPAS)
+        self.assertEqual(det["1-2"]["prefixes"], {"10.0.0.0/24": [2, 1]})
 
 
 if __name__ == "__main__":

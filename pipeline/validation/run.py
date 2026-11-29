@@ -89,7 +89,8 @@ def main() -> None:
                    "invalid_pairs_by_rir": dict(sorted(by_rir.items())), "invalid_pairs_by_cc": dict(sorted(by_cc.items()))},
         "invalid_pairs": prow,
     }
-    det = invalid_pairs.details(pairs, routes_files, feed_names, side="origin")
+    det = invalid_pairs.details(pairs, routes_files, feed_names, side="origin", paths_files=paths, aspas=aspa_sets)
+    bad_prefixes = sum(1 for d in det.values() for s, i in d["prefixes"].values() if not 1 <= i <= s)
     mismatched = [k for k, r in ((f"{r['customer']}-{r['provider']}", r) for r in prow if r["side"] == "origin")
                   if len(det[k]["paths"]) != r["invalid_paths"] or len(det[k]["routes"]) != r["routes"]]
     details_doc = {"schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"],
@@ -105,7 +106,8 @@ def main() -> None:
                 "inputs": inputs,
                 "counts": {"asns": hyg["counts"]["asns"], "by_group": hyg["counts"]["by_group"],
                            "by_evidence": hyg["counts"]["by_evidence"], "invalid_pairs": len(prow),
-                           "path_verdicts": verdicts, "invalid_pair_details_mismatched": len(mismatched)},
+                           "path_verdicts": verdicts, "invalid_pair_details_mismatched": len(mismatched),
+                           "invalid_pair_details_bad_prefix_counts": bad_prefixes},
                 "files": files}
     for d in (args.out, args.latest):
         d.mkdir(parents=True, exist_ok=True)

@@ -90,6 +90,10 @@ The paths and routes behind every `side == "origin"` pair, for the portal's expa
   names.
 - `routes`: `[[prefix, feed, path_index], …]`, every route behind the pair, sorted by `path_index`, then prefix;
   `path_index` points into `paths`.
+- `prefixes`: `{prefix: [seen_paths, invalid_paths]}` for every prefix in that pair's `routes`. `seen_paths`: distinct
+  verified paths (prepend-collapsed, unflagged) seen for exactly this prefix over all feeds; `invalid_paths`: how
+  many of them are ASPA Invalid for any reason, not only because of this pair (so `1 <= invalid_paths <= seen_paths`;
+  `manifest.json` `counts.invalid_pair_details_bad_prefix_counts` must be 0).
 - The same pairs and numbers as `invalid_pairs.json.gz`: `len(paths) == invalid_paths` and `len(routes) == routes`
   (`manifest.json` `counts.invalid_pair_details_mismatched` must be 0).
 The prefixes come from each feed's `<source>_routes.tsv.gz`, so a run also downloads those.

@@ -50,9 +50,13 @@ def compute(paths: list[Path], aspas: dict[int, set[int]]) -> tuple[dict, dict]:
     return pairs, verdicts
 
 
-def details(pairs: dict, routes_files: list[Path], feed_names: list[str], side: str = "origin") -> dict:
-    """{"<customer>-<provider>": {"paths": [{path, routes, feeds}], "routes": [[prefix, feed, path_index]]}}
-    for the pairs of one side. Prefixes come from each feed's routes file (rows whose path_id is an invalid path).
+def details(pairs: dict, routes_files: list[Path], feed_names: list[str], side: str = "origin",
+            paths_files: list[Path] | None = None, aspas: dict[int, set[int]] | None = None) -> dict:
+    """{"<customer>-<provider>": {"paths": [{path, routes, feeds}], "routes": [[prefix, feed, path_index]],
+    "prefixes": {prefix: [seen_paths, invalid_paths]}}} for the pairs of one side.
+
+    Prefixes come from each feed's routes file (rows whose path_id is an invalid path). With paths_files and
+    aspas, every prefix also gets [distinct unflagged paths seen for it over all feeds, how many are Invalid].
     """
     wanted: dict[int, dict[str, list]] = defaultdict(lambda: defaultdict(list))  # feed → path_id → [(key, hops)]
     out = {}
@@ -79,6 +83,45 @@ def details(pairs: dict, routes_files: list[Path], feed_names: list[str], side: 
     for d in out.values():
         del d["_index"]
         d["routes"].sort(key=lambda x: (x[2], x[0], x[1]))
+    if paths_files is not None and aspas is not None:
+        stats = prefix_path_stats({r[0] for d in out.values() for r in d["routes"]}, routes_files, paths_files, aspas)
+        for d in out.values():
+            d["prefixes"] = {pfx: stats[pfx] for pfx in sorted({r[0] for r in d["routes"]})}
+    return out
+
+
+def prefix_path_stats(prefixes: set[str], routes_files: list[Path], paths_files: list[Path],
+                      aspas: dict[int, set[int]]) -> dict[str, list[int]]:
+    """{prefix: [distinct unflagged paths seen for it over all feeds, how many are ASPA Invalid]}.
+
+    Two targeted passes keep memory small: the routes files give the (feed, path_id)s of these prefixes, then the
+    paths files give those paths, which are verified again.
+    """
+    ids_by_prefix: dict[str, set[tuple[int, str]]] = defaultdict(set)
+    need: dict[int, set[str]] = defaultdict(set)
+    for fi, fn in enumerate(routes_files):
+        with gzip.open(fn, "rt") as f:
+            col = {name: i for i, name in enumerate(f.readline().rstrip("\n").split("\t"))}
+            ipfx, iid = col["prefix"], col["path_id"]
+            for line in f:
+                r = line.rstrip("\n").split("\t")
+                if r[ipfx] in prefixes:
+                    ids_by_prefix[r[ipfx]].add((fi, r[iid]))
+                    need[fi].add(r[iid])
+    resolved: dict[tuple[int, str], tuple[tuple[int, ...], bool]] = {}
+    for fi, ids in need.items():
+        with gzip.open(paths_files[fi], "rt") as f:
+            col = {name: i for i, name in enumerate(f.readline().rstrip("\n").split("\t"))}
+            iid, ip, ifl = col["path_id"], col["path"], col["flags"]
+            for line in f:
+                p = line.rstrip("\n").split("\t")
+                if p[iid] in ids and not p[ifl] and p[ip]:
+                    hops = tuple(int(x) for x in p[ip].split())
+                    resolved[(fi, p[iid])] = (hops, verify(aspas, list(hops))[0] == "invalid")
+    out = {}
+    for pfx in prefixes:
+        seen = {resolved[k] for k in ids_by_prefix.get(pfx, ()) if k in resolved}  # (hops, invalid), distinct
+        out[pfx] = [len(seen), sum(1 for _, bad in seen if bad)]
     return out
 
 
