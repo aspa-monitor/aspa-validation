@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T03:20:48+05:30",
+  "generated_at": "2026-12-04T03:23:23+05:30",
   "as_of": "2026-12-04T02:45:00+05:30",
   "inputs": {
     "ris_as_of": "2026-12-04T02:45:00+05:30",
@@ -59,18 +59,18 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 291728,
-      "sha256": "bade9db6a4bcb660da62b5ee30000b4254249a999ccb6e7147eb3529843c61d5"
+      "bytes": 291731,
+      "sha256": "1cf71894b7d2132c9be36e4fe0940c4b181e578ecbb34ecceadf9e66459a95ad"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 12656,
-      "sha256": "1c05602a632956a5a4d96b467f8af6893fc3650f46690ddeff2cbc08a1916cd0"
+      "bytes": 12657,
+      "sha256": "dc5e171e1deced3126cb15c6238963b8eb84b734c0f7bc525d5d3f190d0465a9"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 201967,
-      "sha256": "28e30ea5f7b9dcb6c030dd2abe419f5d55bb0799059c3a843fa8108a4d8e1c10"
+      "bytes": 201965,
+      "sha256": "6528dae8cff5bd373e7139e4b17c56e7a14fe6832e2ba9739d5763b97255344c"
     }
   }
 }
