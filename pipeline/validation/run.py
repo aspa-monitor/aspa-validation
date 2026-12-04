@@ -2,8 +2,8 @@
 
   python -m pipeline.validation.run --inputs inputs --previous prev --out dist --latest latest
 
---previous holds the previous run's hygiene.json.gz and invalid_pairs.json.gz (either may be missing); they carry
-each hop's and each pair's first_observed forward.
+--previous holds the previous run's hygiene.json.gz, invalid_pairs.json.gz and alerts.json (any may be missing);
+they carry each hop's and each pair's first_observed forward, and the alerts' open findings and counters.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from pipeline.validation import hygiene, invalid_pairs
+from pipeline.validation import alerts, hygiene, invalid_pairs
 
 SCHEMA_VERSION = 1
 
@@ -74,6 +74,11 @@ def main() -> None:
     hyg = hygiene.build(aspas_doc, history, paths, hygiene.Relations.read(caida), delegations, prev_h, inputs)
     now = hyg["generated_at"]
 
+    # --- alerts (diff against the previous run's alerts.json)
+    prev_a_path = args.previous / "alerts.json"
+    prev_a = json.loads(prev_a_path.read_text()) if prev_a_path.exists() else None
+    alerts_doc = alerts.build(hyg, prev_a)
+
     # --- invalid pairs
     aspa_sets = {int(a["customer_asn"]): set(a["providers"]) for a in aspas_doc["aspas"]}
     pairs, verdicts = invalid_pairs.compute(paths, aspa_sets)
@@ -102,12 +107,17 @@ def main() -> None:
                            ("invalid_pair_details", "invalid_pair_details.json.gz", details_doc)):
         _write_gz(doc, args.out / name)
         files[key] = {"asset": name, "bytes": (args.out / name).stat().st_size, "sha256": _sha256(args.out / name)}
+    (args.out / "alerts.json").write_text(json.dumps(alerts_doc, separators=(",", ":")) + "\n")
+    files["alerts"] = {"asset": "alerts.json", "bytes": (args.out / "alerts.json").stat().st_size,
+                       "sha256": _sha256(args.out / "alerts.json")}
     manifest = {"schema_version": SCHEMA_VERSION, "generated_at": now, "as_of": inputs["ris_as_of"],
                 "inputs": inputs,
                 "counts": {"asns": hyg["counts"]["asns"], "by_group": hyg["counts"]["by_group"],
                            "by_evidence": hyg["counts"]["by_evidence"], "invalid_pairs": len(prow),
                            "path_verdicts": verdicts, "invalid_pair_details_mismatched": len(mismatched),
-                           "invalid_pair_details_bad_prefix_counts": bad_prefixes},
+                           "invalid_pair_details_bad_prefix_counts": bad_prefixes,
+                           "alerts": {**alerts_doc["counts"], **{k: alerts_doc["run"][k] for k in
+                                                                 ("waiting", "feeds_changed", "unusual")}}},
                 "files": files}
     for d in (args.out, args.latest):
         d.mkdir(parents=True, exist_ok=True)
@@ -115,6 +125,9 @@ def main() -> None:
     print(json.dumps(manifest["counts"], indent=1))
     print("apnic hygiene:", dict(Counter(r["group"] for r in hyg["asns"] if r["rir"] == "apnic")))
     print("top invalid pairs:", [(r["customer"], r["provider"], r["side"], r["invalid_paths"]) for r in prow[:8]])
+    print("alerts:", json.dumps(manifest["counts"]["alerts"]),
+          [(e["type"], e["customer"], e["provider"], e.get("reason")) for e in alerts_doc["events"]
+           if e["at"] == alerts_doc["generated_at"]][:10])
     print("pairs by side:", dict(Counter(r["side"] for r in prow)))
     print(f"details: {len(det)} origin pairs, {sum(len(d['routes']) for d in det.values()):,} routes, "
           f"{(args.out / 'invalid_pair_details.json.gz').stat().st_size:,} bytes gzipped; mismatched {mismatched[:5]}")

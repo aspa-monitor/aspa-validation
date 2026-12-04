@@ -4,6 +4,7 @@ Hourly ASPA checks built from the other aspa-monitor datasets, published as GitH
 - **ASPA hygiene** (`hygiene.json.gz`): for every ASPA, its declared providers compared with the upstreams seen in BGP.
 - **ASPA-invalid pairs** (`invalid_pairs.json.gz`): every path in our feeds verified against ASPA, and the
   customer / provider pairs that make paths Invalid.
+- **ASPA alerts** (`alerts.json`): when an observed provider missing from an ASPA appears, and when it clears.
 
 | Repo | Role |
 |---|---|
@@ -18,6 +19,7 @@ https://github.com/aspa-monitor/aspa-validation/releases/download/latest/manifes
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/hygiene.json.gz
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/invalid_pairs.json.gz
 https://github.com/aspa-monitor/aspa-validation/releases/download/latest/invalid_pair_details.json.gz
+https://github.com/aspa-monitor/aspa-validation/releases/download/latest/alerts.json
 ```
 Each run is also kept as `snapshot-YYYYMMDD-HHMM-IST` (named after the routing snapshot it used) for 7 days.
 `manifest.json` lists the inputs, counts and every asset with size and SHA-256, plus `schema_version` (`1`).
@@ -98,6 +100,31 @@ The paths and routes behind every `side == "origin"` pair, for the portal's expa
   (`manifest.json` `counts.invalid_pair_details_mismatched` must be 0).
 The prefixes come from each feed's `<source>_routes.tsv.gz`, so a run also downloads those.
 
+## alerts.json
+Plain JSON, times in IST. Each run compares this hour's hygiene with the previous run's `alerts.json`
+(`pipeline/validation/alerts.py`). A **finding** is a customer / provider pair where the customer has an ASPA (an
+AS0-only ASPA too: it says "no providers at all"), the provider is an observed upstream that CAIDA labels `provider`,
+the ASPA does not list it, and the hop's evidence is `strong` or `partial`.
+- **Opens** after it qualifies in 2 runs in a row. **Clears** after a clear reason holds in 2 runs in a row:
+  `added_to_aspa`, `not_seen` (the hop is gone), `not_provider` (CAIDA's label changed) or `aspa_gone`. Dropping to
+  weak evidence does not clear it; it stays open with `fading: true`. One event when it opens, one when it clears.
+- A run whose feed list changed opens nothing (evidence shares shift) and only clears for `added_to_aspa` /
+  `aspa_gone`. At most 50 opens and 50 clears per run; the rest wait (`run.unusual`). A rerun on the same routing and
+  RPKI data (`run_key`) changes nothing. The first run loads the findings open at that time without events
+  (`seeded_at`; those open entries have `seeded: true` and `since` = the hop's `first_observed`).
+- If the latest release has an `alerts.json` but the run can't download it, the run fails instead of starting over.
+
+| Field | Meaning |
+|---|---|
+| `open` | `[{customer, provider, evidence, feeds, share, routes, as0, rir, cc, since, fading}]`: findings open now (`since`: when the alert opened) |
+| `events` | newest first, last 30 days: `{id, type ("opened" / "cleared"), at (run time), as_of (routing data), customer, provider, evidence, feeds, feeds_total, share, as0, rir, cc}`, plus `first_observed` (opened) or `reason` and `since` (cleared). `id` is stable: `<customer>-<provider>-<type>-<YYYYMMDDHHMM of as_of>` |
+| `pending` | `{"<customer>-<provider>": runs}`: counters of findings on their way to opening or clearing (internal state) |
+| `run`, `counts` | this run's `opened`, `cleared`, `waiting`, `feeds_changed`, `unusual`; totals `open`, `open_customers`, `fading`, `events` (also in `manifest.json` `counts.alerts`) |
+| `rules`, `feeds`, `feeds_total`, `run_key`, `seeded_at` | the thresholds used, the feed list, and the state keys above |
+
+The portal turns this into the `/alerts/` page and Atom feeds (one per AS with an ASPA). Nothing about subscribers is
+stored in this project.
+
 ## Caveats
 - **Collector visibility:** we see only the paths our feeds receive. An upstream that carries a network's traffic but is
   not on a path towards any feed is invisible here, and a hop seen in only one or two feeds may be a backup or a
@@ -112,7 +139,7 @@ The prefixes come from each feed's `<source>_routes.tsv.gz`, so a run also downl
 The aspa-scheduler Worker starts `validation.yml` at `:20` IST (after ris-routing-data at `:50` and rpki-aspa-data at
 `:00`); the workflow's own GitHub cron (`50 * * * *` UTC) is a backup. It runs the tests, fetches the inputs
 (`python -m pipeline.validation.fetch`), downloads the previous `hygiene.json.gz` to keep each hop's
-`first_observed` (and each pair's), computes both results (`python -m pipeline.validation.run`, about 15 s),
+`first_observed` (and each pair's) and the previous `alerts.json`, computes the results (`python -m pipeline.validation.run`, about 15 s),
 publishes the releases and commits `latest/manifest.json`.
 
 ## Running locally

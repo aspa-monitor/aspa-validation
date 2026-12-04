@@ -49,12 +49,17 @@ jobs:
           key: caida-${{ hashFiles('caida/*') }}
         continue-on-error: true    # same file as an existing cache: nothing to save
 
-      - name: Fetch previous result (keeps first_observed of each hop and pair)
+      - name: Fetch previous result (keeps first_observed of each hop and pair, and the alerts state)
         run: |
           mkdir -p prev
-          for f in hygiene.json.gz invalid_pairs.json.gz; do
+          for f in hygiene.json.gz invalid_pairs.json.gz alerts.json; do
             curl -sSfL --retry 3 -o "prev/$f" "$LATEST_URL/$f" || { echo "no previous $f"; rm -f "prev/$f"; }
           done
+          # Without the previous alerts state the run would start over (quietly, losing 30 days of events):
+          # only allowed when the latest release has never had one.
+          if [ ! -f prev/alerts.json ] && curl -sSfL --retry 3 "$LATEST_URL/manifest.json" | grep -q '"alerts.json"'; then
+            echo "::error::latest has alerts.json but it could not be downloaded"; exit 1
+          fi
 
       - name: ASPA hygiene and invalid pairs
         id: run
