@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T13:20:58+05:30",
-  "as_of": "2026-12-05T12:45:00+05:30",
+  "generated_at": "2026-12-05T14:20:48+05:30",
+  "as_of": "2026-12-05T13:50:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-05T12:45:00+05:30",
-    "rpki_as_of": "2026-12-05T13:03:10+05:30",
-    "aspa_history_as_of": "2026-12-05T13:03:10+05:30",
+    "ris_as_of": "2026-12-05T13:50:00+05:30",
+    "rpki_as_of": "2026-12-05T14:03:21+05:30",
+    "aspa_history_as_of": "2026-12-05T14:03:21+05:30",
     "caida_file": "20261101.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-11, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261204|777207|19821213|20261204|+0000",
@@ -47,11 +47,11 @@
       "strong": 133,
       "weak": 53
     },
-    "invalid_pairs": 979,
+    "invalid_pairs": 977,
     "path_verdicts": {
-      "valid": 113544,
-      "invalid": 5854,
-      "unknown": 2542005
+      "valid": 113519,
+      "invalid": 5858,
+      "unknown": 2541835
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 295923,
-      "sha256": "4c5161758ed0e0a66f154d7f2f4fe21b89761ebbb428b9cb13030e73d073417c"
+      "bytes": 295979,
+      "sha256": "6d39a9a18b3ef74695b757a310500072d5d527002d6869fe4935ebae0d1318ed"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 12612,
-      "sha256": "ba5a85a10335968e7f1f38f39f303a6a9ea7754fc76c00993233644b993d95d9"
+      "bytes": 12596,
+      "sha256": "4417876058d1551e31802528fedada468fe2347d35f246ff81f49952a4380003"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 199048,
-      "sha256": "46ea696723d18ec39ce68e4fc9b9dd9f27fb28026ec8b9aa9ec835261d4d4398"
+      "bytes": 199056,
+      "sha256": "530aa445092736f485d9ac8b5e48b6940699bf919b4297ef2a92ae8c2fbf20ca"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 52260,
-      "sha256": "cc74a1dd10deb70cf93ac96063fd840053516285617f6390699e6ecd14f4b00d"
+      "bytes": 52262,
+      "sha256": "f165eb6869699d0d53f80ec7c6900e78ccb3320b15b7939a8f65e34e32fea943"
     }
   }
 }
