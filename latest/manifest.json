@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T14:21:03+05:30",
-  "as_of": "2026-12-06T13:50:00+05:30",
+  "generated_at": "2026-12-06T15:01:57+05:30",
+  "as_of": "2026-12-06T14:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-06T13:50:00+05:30",
+    "ris_as_of": "2026-12-06T14:45:00+05:30",
     "rpki_as_of": "2026-12-06T14:02:58+05:30",
     "aspa_history_as_of": "2026-12-06T14:02:58+05:30",
     "caida_file": "20261201.as-rel2",
@@ -35,23 +35,23 @@
     "asns": 4491,
     "by_group": {
       "as0": 75,
-      "match": 2099,
+      "match": 2100,
       "not_visible": 388,
-      "over_declared_only": 1647,
-      "under_and_over": 168,
+      "over_declared_only": 1645,
+      "under_and_over": 169,
       "under_declared": 114
     },
     "by_evidence": {
-      "none": 4207,
+      "none": 4206,
       "partial": 55,
       "strong": 160,
-      "weak": 69
+      "weak": 70
     },
-    "invalid_pairs": 971,
+    "invalid_pairs": 974,
     "path_verdicts": {
-      "valid": 113558,
-      "invalid": 6023,
-      "unknown": 2541503
+      "valid": 113549,
+      "invalid": 6021,
+      "unknown": 2542134
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 295967,
-      "sha256": "1fefd923a36840690705d40f223a23d1536fdc7445ec937f17edab488c923ae9"
+      "bytes": 295949,
+      "sha256": "a0481871e4f55be46a57227233dc082bd4944b2b073a4a7e9e3c67165163b0de"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 12588,
-      "sha256": "705a81b2b57efd771e8dfe574188f0040666fd7825aa6d5b9cacc6c417513bba"
+      "bytes": 12632,
+      "sha256": "4cb72d7a752c524bf746ad3df9df547a7294c086789dbb2cfc34a87fe07b2306"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 203785,
-      "sha256": "35a6f06eb72a8d056804024c1a7befad5f13793b98e40c872a87b0255bceb3ae"
+      "bytes": 203634,
+      "sha256": "4c3f40d8ea9acdd2fcd29f52debbaa51c3c8f57410de8ccc30a34fcf00416ec8"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 80095,
-      "sha256": "fa102ba31f72d6e7ce34fe13dd92e21ac4ed4e61b493e5e3ffe41454e1a657c0"
+      "bytes": 80092,
+      "sha256": "740f7b5a080a8b0536c3c94385237f0b5bba02a661ca065b1bfb1adc4ee8d84a"
     }
   }
 }
