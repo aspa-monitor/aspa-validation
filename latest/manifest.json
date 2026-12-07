@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T06:13:09+05:30",
-  "as_of": "2026-12-07T04:45:00+05:30",
+  "generated_at": "2026-12-07T06:21:01+05:30",
+  "as_of": "2026-12-07T05:50:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-07T04:45:00+05:30",
+    "ris_as_of": "2026-12-07T05:50:00+05:30",
     "rpki_as_of": "2026-12-07T06:02:57+05:30",
     "aspa_history_as_of": "2026-12-07T06:02:57+05:30",
     "caida_file": "20261201.as-rel2",
@@ -35,9 +35,9 @@
     "asns": 4490,
     "by_group": {
       "as0": 75,
-      "match": 2100,
-      "not_visible": 385,
-      "over_declared_only": 1648,
+      "match": 2101,
+      "not_visible": 386,
+      "over_declared_only": 1646,
       "under_and_over": 169,
       "under_declared": 113
     },
@@ -47,11 +47,11 @@
       "strong": 159,
       "weak": 70
     },
-    "invalid_pairs": 979,
+    "invalid_pairs": 971,
     "path_verdicts": {
-      "valid": 113489,
-      "invalid": 6017,
-      "unknown": 2542731
+      "valid": 113512,
+      "invalid": 6004,
+      "unknown": 2542318
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 296282,
-      "sha256": "009bd7ccd2b8576ca67c8519df36da195adc9a3d2e20d2bbe29d91b868e0cc18"
+      "bytes": 296449,
+      "sha256": "85ba62060377a5f196f633bcfa1267a8d8004fa9d4aa3c2d586c27f22918559f"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 12700,
-      "sha256": "67b83bc4c934a30cde6310455d1f0db8ba04f55bd9536708cef79a694f9e6e86"
+      "bytes": 12653,
+      "sha256": "71f62f321590031a46bacac3ec5c7dbef3b8f2ae5584b521638288089bfe5008"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 204079,
-      "sha256": "553cf87d91142cfcd3862bf4ec85313a25d66d73a9bd42b800b50767a5a5b044"
+      "bytes": 203680,
+      "sha256": "b7800f48b0ea3f182499a3e7f805dd8a56663991a77f61c173e31a7263591e2a"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 80837,
-      "sha256": "612fdde0f53f4a2794168f01a080b92b7406b29741dc07054859df368609ef2a"
+      "bytes": 80835,
+      "sha256": "dbec70c94af7fa94a6f3b82700f800e1b52a43922766a18f3d880846baba5c82"
     }
   }
 }
