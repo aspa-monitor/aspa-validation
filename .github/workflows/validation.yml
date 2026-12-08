@@ -50,15 +50,31 @@ jobs:
         continue-on-error: true    # same file as an existing cache: nothing to save
 
       - name: Fetch previous result (keeps first_observed of each hop and pair, and the alerts state)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p prev
           for f in hygiene.json.gz invalid_pairs.json.gz alerts.json; do
             curl -sSfL --retry 3 -o "prev/$f" "$LATEST_URL/$f" || { echo "no previous $f"; rm -f "prev/$f"; }
           done
-          # Without the previous alerts state the run would start over (quietly, losing 30 days of events):
-          # only allowed when the latest release has never had one.
+          # Without the previous alerts state the run would start over (quietly, losing 30 days of events), so it is
+          # only allowed when the latest release has never had one. If latest lost it (an upload that failed halfway,
+          # e.g. a GitHub 502), take all three files from the newest snapshot release that has them: a snapshot is
+          # created in one go, so its files belong to the same run.
           if [ ! -f prev/alerts.json ] && curl -sSfL --retry 3 "$LATEST_URL/manifest.json" | grep -q '"alerts.json"'; then
-            echo "::error::latest has alerts.json but it could not be downloaded"; exit 1
+            echo "::warning::latest has no alerts.json; falling back to the newest complete snapshot"
+            found=""
+            for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep '^snapshot-' | sort -r); do
+              rm -rf prev && mkdir -p prev
+              if gh release download "$tag" -D prev -p hygiene.json.gz -p invalid_pairs.json.gz -p alerts.json 2>/dev/null \
+                && [ -f prev/alerts.json ] && [ -f prev/hygiene.json.gz ] && [ -f prev/invalid_pairs.json.gz ]; then
+                found="$tag"; break
+              fi
+            done
+            if [ -z "$found" ]; then
+              echo "::error::latest has lost alerts.json and no snapshot release has it"; exit 1
+            fi
+            echo "previous result from $found"
           fi
 
       - name: ASPA hygiene and invalid pairs
@@ -86,7 +102,23 @@ jobs:
             gh release create latest --title "latest" --notes "$notes" --latest
           fi
           gh release edit latest --notes "$notes"
-          gh release upload latest dist/* --clobber
+          # One file at a time, with retries, and manifest.json last: a GitHub error halfway (it answered 502 on
+          # 2026-12-08) must not leave latest with a manifest naming files that are gone. Then check every file is there.
+          upload() {
+            for try in 1 2 3 4; do
+              gh release upload latest "$1" --clobber && return 0
+              echo "::warning::upload of $(basename "$1") failed (try $try)"; sleep $((try * 15))
+            done
+            return 1
+          }
+          for f in dist/*; do
+            [ "$(basename "$f")" = manifest.json ] || upload "$f"
+          done
+          upload dist/manifest.json
+          have=$(gh release view latest --json assets --jq '.assets[].name')
+          for f in dist/*; do
+            grep -qx "$(basename "$f")" <<< "$have" || { echo "::error::latest is missing $(basename "$f") after upload"; exit 1; }
+          done
 
       - name: Commit latest/ metadata
         env:
