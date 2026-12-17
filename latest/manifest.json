@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T20:21:00+05:30",
-  "as_of": "2026-12-17T19:45:00+05:30",
+  "generated_at": "2026-12-17T21:20:45+05:30",
+  "as_of": "2026-12-17T20:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-17T19:45:00+05:30",
-    "rpki_as_of": "2026-12-17T20:03:00+05:30",
-    "aspa_history_as_of": "2026-12-17T20:03:00+05:30",
+    "ris_as_of": "2026-12-17T20:45:00+05:30",
+    "rpki_as_of": "2026-12-17T21:03:25+05:30",
+    "aspa_history_as_of": "2026-12-17T21:03:25+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261217|778963|19821213|20261217|+0000",
@@ -35,30 +35,30 @@
     "asns": 4676,
     "by_group": {
       "as0": 81,
-      "match": 2188,
-      "not_visible": 396,
-      "over_declared_only": 1737,
+      "match": 2186,
+      "not_visible": 394,
+      "over_declared_only": 1741,
       "under_and_over": 163,
       "under_declared": 111
     },
     "by_evidence": {
       "none": 4400,
-      "partial": 50,
+      "partial": 49,
       "strong": 152,
-      "weak": 74
+      "weak": 75
     },
-    "invalid_pairs": 959,
+    "invalid_pairs": 966,
     "path_verdicts": {
-      "valid": 97413,
-      "invalid": 5941,
-      "unknown": 2405800
+      "valid": 97444,
+      "invalid": 5977,
+      "unknown": 2406267
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
     "alerts": {
       "open": 288,
       "open_customers": 215,
-      "fading": 20,
+      "fading": 21,
       "events": 207,
       "opened": 0,
       "cleared": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 317193,
-      "sha256": "19b462f3b84a16bd32e4a78f3320a0fcaed80bf01160f9bc2e127656b06d982e"
+      "bytes": 317161,
+      "sha256": "f42fe8ae340f7fc5e391abed1adcf714f5a4bb78d7053e6202ad3d479c0fe250"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 13506,
-      "sha256": "275831ac8b57d0d82398ed3c474b145f62160b65bff99637b92e48d44ae15cf6"
+      "bytes": 13607,
+      "sha256": "7b262640e678e2c93e8e098160bf13a2f081137699878ae411db59568f152a65"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 215439,
-      "sha256": "78069c34f657581ea0e530811c411ca2df65dca6d702f35d58d1a9406d15bf7c"
+      "bytes": 216278,
+      "sha256": "98b8ef4e10e578d59d3524b3cf091f166295e5a8954af011b8c0b247c873839d"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 120521,
-      "sha256": "b429a2123392812677125028c0699e6ed597c3cab3eac5a347bd533d22e7133d"
+      "bytes": 120516,
+      "sha256": "308a693e461fe9e3f9e6a0296fe285c11869f9c40e499b7bb483a00f486c0310"
     }
   }
 }
