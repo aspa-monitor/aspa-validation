@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T01:20:50+05:30",
-  "as_of": "2026-12-20T00:45:00+05:30",
+  "generated_at": "2026-12-20T02:20:47+05:30",
+  "as_of": "2026-12-20T01:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-20T00:45:00+05:30",
-    "rpki_as_of": "2026-12-20T01:03:25+05:30",
-    "aspa_history_as_of": "2026-12-20T01:03:25+05:30",
+    "ris_as_of": "2026-12-20T01:45:00+05:30",
+    "rpki_as_of": "2026-12-20T02:03:03+05:30",
+    "aspa_history_as_of": "2026-12-20T02:03:03+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261219|779040|19821213|20261219|+0000",
@@ -43,22 +43,22 @@
     },
     "by_evidence": {
       "none": 4425,
-      "partial": 48,
+      "partial": 47,
       "strong": 153,
-      "weak": 71
+      "weak": 72
     },
     "invalid_pairs": 965,
     "path_verdicts": {
-      "valid": 97656,
-      "invalid": 5949,
-      "unknown": 2406063
+      "valid": 97639,
+      "invalid": 5944,
+      "unknown": 2406351
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
     "alerts": {
       "open": 284,
       "open_customers": 213,
-      "fading": 22,
+      "fading": 23,
       "events": 213,
       "opened": 0,
       "cleared": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 319943,
-      "sha256": "26a77bade57b758c7125fd08eaeecd6ab59c62330e92a816ecece4bf4c08ef94"
+      "bytes": 319981,
+      "sha256": "d4b01d28674a057813a034158d224b49cd27c1876cc0c7c05e88519280947405"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 13646,
-      "sha256": "ce5c1daba1a93a78475d16ac54f2a85656db0e5737985ca4041c70043be6276b"
+      "bytes": 13648,
+      "sha256": "21f5abf7308b28008f96ec6296bd5d1d3e468b109f6a7c0f94a1380cba92ead3"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 214988,
-      "sha256": "50e1e9c222ebdaa792f8d9e3fe67c313d8270c04571f788decd190cf230bdbec"
+      "bytes": 214729,
+      "sha256": "2d407295942b19dfd37d6cdf1f74f74a3baa59b6d98630d0dd5dd88332b9e182"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 121684,
-      "sha256": "a755adb63db7ec5d45e2f3c1196bd7ecf3a5d7c9731414fe49ec38b16cf70969"
+      "bytes": 121678,
+      "sha256": "f544660a58363510c386d6909cd6d90933a424f4d88cd41473f57a44fafd84ae"
     }
   }
 }
