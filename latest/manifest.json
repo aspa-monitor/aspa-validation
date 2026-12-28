@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T04:20:58+05:30",
+  "generated_at": "2026-12-29T04:33:11+05:30",
   "as_of": "2026-12-29T03:45:00+05:30",
   "inputs": {
     "ris_as_of": "2026-12-29T03:45:00+05:30",
-    "rpki_as_of": "2026-12-29T04:03:12+05:30",
-    "aspa_history_as_of": "2026-12-29T04:03:12+05:30",
+    "rpki_as_of": "2026-12-29T04:24:05+05:30",
+    "aspa_history_as_of": "2026-12-29T04:24:05+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261228|779482|19821213|20261228|+0000",
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 330052,
-      "sha256": "f0268db95719ccffb7634b90f86ae044aaa628f06dd7f19637b94934dc1a7e14"
+      "bytes": 330055,
+      "sha256": "0e2ac5035d917024b49a78a18304d93bc159a26cb82dfb838cbf6576ed2bbc6e"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 13971,
-      "sha256": "3912d265fc1361a9f5af1478873e878f2e53b3f3a58f92c7aae8c556c7a60e91"
+      "bytes": 13972,
+      "sha256": "bf7da66505aed7db295c74c1ed9da83ff1a33696d5e13c85e78badb92697789f"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
       "bytes": 212513,
-      "sha256": "812c4076112d3f294d495ec61e1e2bb356aa59dd8c3c9229680ef5833c0b6937"
+      "sha256": "29e037c303ac5f579df97b1294ade96d088ceb468f198bea965aa4fe583c9f95"
     },
     "alerts": {
       "asset": "alerts.json",
       "bytes": 135591,
-      "sha256": "6c25857a82e4f3a2a91fea62adf3e7da6a24b841e8a2cbf01e7f249f2d78261b"
+      "sha256": "70718c1ec8c2690191abeead169a42d5afca5ffe8dc499a45532e66fb0acfa8e"
     }
   }
 }
