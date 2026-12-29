@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T19:20:43+05:30",
+  "generated_at": "2026-12-29T19:31:48+05:30",
   "as_of": "2026-12-29T18:45:00+05:30",
   "inputs": {
     "ris_as_of": "2026-12-29T18:45:00+05:30",
-    "rpki_as_of": "2026-12-29T19:02:33+05:30",
-    "aspa_history_as_of": "2026-12-29T19:02:33+05:30",
+    "rpki_as_of": "2026-12-29T19:21:56+05:30",
+    "aspa_history_as_of": "2026-12-29T19:21:56+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261229|779508|19821213|20261229|+0000",
@@ -60,8 +60,8 @@
       "open_customers": 213,
       "fading": 26,
       "events": 271,
-      "opened": 1,
-      "cleared": 1,
+      "opened": 0,
+      "cleared": 0,
       "waiting": 0,
       "feeds_changed": false,
       "unusual": false
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 330679,
-      "sha256": "d65a17f100fe6eaa617f3674e14c72777ac9963a3d32432677e0d3ea866f3c5a"
+      "bytes": 330680,
+      "sha256": "14b0e7116b0ada1c6320e3ff17e71629f262efa5113d2669c6dd5165719175bf"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 14111,
-      "sha256": "7a36ddeb256fa49eeb03bc599a7db20585e91fc0b9972f3915fb7756dc78eefe"
+      "bytes": 14115,
+      "sha256": "a7405645abd8de14948418d6b3157dfbfc3b2d9b629d9565c4ab8ecd506fb6b2"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
       "bytes": 216478,
-      "sha256": "263e2239f7f93c7afc71c2f3c116febcb1ecc4c335b94bf95f4ecda404d3046f"
+      "sha256": "444dd2ca96086e2b9dbbcc5c5900cc3d0a67edd68bf8d892cc8976c207258421"
     },
     "alerts": {
       "asset": "alerts.json",
       "bytes": 138136,
-      "sha256": "ff070fd56347efc6563277cb7f7fc22c5412a33aa5df5cab5ee4030eeee3c120"
+      "sha256": "019d3c4ac73035789e62c9cf5f8da3a9ccf6eb8fa27411e265d849f32cc4f1ba"
     }
   }
 }
