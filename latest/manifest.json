@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T02:20:42+05:30",
+  "generated_at": "2026-12-31T03:20:47+05:30",
   "as_of": "2026-12-31T01:45:00+05:30",
   "inputs": {
     "ris_as_of": "2026-12-31T01:45:00+05:30",
-    "rpki_as_of": "2026-12-31T02:03:12+05:30",
-    "aspa_history_as_of": "2026-12-31T02:03:12+05:30",
+    "rpki_as_of": "2026-12-31T03:03:07+05:30",
+    "aspa_history_as_of": "2026-12-31T03:03:07+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261230|779571|19821213|20261230|+0000",
@@ -56,12 +56,12 @@
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
     "alerts": {
-      "open": 277,
-      "open_customers": 214,
+      "open": 275,
+      "open_customers": 212,
       "fading": 22,
-      "events": 272,
+      "events": 274,
       "opened": 0,
-      "cleared": 0,
+      "cleared": 2,
       "waiting": 0,
       "feeds_changed": false,
       "unusual": false
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 331477,
-      "sha256": "b1432ee042671c6ae799cac30d0f5e53eb73a58ab5b1e89cccb4c50553fed708"
+      "bytes": 331481,
+      "sha256": "b499a46c5d6a1fee075ea3b26898f0c709f4fbd6702504b5662ae342eee8dd9a"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 14151,
-      "sha256": "ac2398cf70730cc436929d58c4b40daecfb4f2f2d475ffd316751efa728261fb"
+      "bytes": 14154,
+      "sha256": "cd484120130eb2d51fc7382583f66e3823d967184220389c0eef85598225bd4f"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
       "bytes": 211324,
-      "sha256": "c640e35d552def8337831764423bc0cc7aea03e9ad86a5270ba2adffd0f7f306"
+      "sha256": "50a81d5138492e20cad80ce1e3f40484d45a9ab3566b4592d37406e6c400c530"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 138667,
-      "sha256": "7407831515c73e7da0a6fd51f3c818faaa2795dcad9c99b87dd16d34e2ac2101"
+      "bytes": 138909,
+      "sha256": "35b12b2d5204f92f26391535fa101cc56cdd46c3e60c1e215955fbb2b667fa5d"
     }
   }
 }
