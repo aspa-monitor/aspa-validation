@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T13:20:56+05:30",
-  "as_of": "2026-12-31T12:45:00+05:30",
+  "generated_at": "2026-12-31T14:20:50+05:30",
+  "as_of": "2026-12-31T13:50:00+05:30",
   "inputs": {
-    "ris_as_of": "2026-12-31T12:45:00+05:30",
-    "rpki_as_of": "2026-12-31T13:03:39+05:30",
-    "aspa_history_as_of": "2026-12-31T13:03:39+05:30",
+    "ris_as_of": "2026-12-31T13:50:00+05:30",
+    "rpki_as_of": "2026-12-31T14:03:10+05:30",
+    "aspa_history_as_of": "2026-12-31T14:03:10+05:30",
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
     "nro_stats_line": "2|nro|20261230|779571|19821213|20261230|+0000",
@@ -35,9 +35,9 @@
     "asns": 4824,
     "by_group": {
       "as0": 82,
-      "match": 2252,
-      "not_visible": 416,
-      "over_declared_only": 1803,
+      "match": 2250,
+      "not_visible": 419,
+      "over_declared_only": 1802,
       "under_and_over": 166,
       "under_declared": 105
     },
@@ -49,9 +49,9 @@
     },
     "invalid_pairs": 976,
     "path_verdicts": {
-      "valid": 101723,
-      "invalid": 5805,
-      "unknown": 2407090
+      "valid": 101729,
+      "invalid": 5796,
+      "unknown": 2405734
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 332458,
-      "sha256": "54b126d3f9883f870ed2bb85fb0dc74dbb7e9df392f5dff2c960fcd0e0a9206c"
+      "bytes": 332536,
+      "sha256": "8526479f46404ae19392a436be7fb86e50ee69257c16a43b86f21d4bb00fec88"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 14223,
-      "sha256": "845382bafc953375bed78a505d4d81a363a13211fcf2e6031ed0422da6f4f6d4"
+      "bytes": 14227,
+      "sha256": "d61517e8ee1f7a417831f5d6f2cc51959e490286effd7c5b605789e4fa7b1fa2"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 211271,
-      "sha256": "7f3d2057a701f7e82ee140f6922acb615000713b6b846320d502258baa9a8d8d"
+      "bytes": 211289,
+      "sha256": "1baaae4453908ffbdfd7328e9d78217fc5b4c508ab41a776dc5c496f23f562f7"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 139526,
-      "sha256": "dea02b6377a9b304f3dd967f420c45698d4e8c719d50194b9881ec8169a0f92b"
+      "bytes": 139527,
+      "sha256": "6bf3498ca19c9855ab1b38dc87f61bc4b8c0d2c5718ef567a2725bab5eb236c8"
     }
   }
 }
