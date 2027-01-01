@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T02:20:56+05:30",
-  "as_of": "2027-01-02T01:45:00+05:30",
+  "generated_at": "2027-01-02T03:20:56+05:30",
+  "as_of": "2027-01-02T02:45:00+05:30",
   "inputs": {
-    "ris_as_of": "2027-01-02T01:45:00+05:30",
-    "rpki_as_of": "2027-01-02T02:02:33+05:30",
+    "ris_as_of": "2027-01-02T02:45:00+05:30",
+    "rpki_as_of": "2027-01-02T03:03:11+05:30",
     "aspa_history_as_of": null,
     "caida_file": "20261201.as-rel2",
     "caida_citation": "The CAIDA AS Relationships Dataset, 2026-12, https://www.caida.org/catalog/datasets/as-relationships/",
@@ -49,9 +49,9 @@
     },
     "invalid_pairs": 977,
     "path_verdicts": {
-      "valid": 101820,
+      "valid": 101821,
       "invalid": 5810,
-      "unknown": 2407892
+      "unknown": 2408382
     },
     "invalid_pair_details_mismatched": 0,
     "invalid_pair_details_bad_prefix_counts": 0,
@@ -70,23 +70,23 @@
   "files": {
     "hygiene": {
       "asset": "hygiene.json.gz",
-      "bytes": 287526,
-      "sha256": "ab44d9402a9151f695683589ef8b2cf380c0e0ede4bf597fd03c7d1daa5596ae"
+      "bytes": 287548,
+      "sha256": "90ed0d83985c21fc9dc7752beb022be7394fb1b522aa67079229ac52efb91724"
     },
     "invalid_pairs": {
       "asset": "invalid_pairs.json.gz",
-      "bytes": 14216,
-      "sha256": "d4cd502030675de47741ecf001e8b0ef571ae6b14207c7f513b3a1b3e69bfaed"
+      "bytes": 14253,
+      "sha256": "24c4819ca329de784eb5553c9bc25b6abc173e25317fb160ed3c32977ba03c46"
     },
     "invalid_pair_details": {
       "asset": "invalid_pair_details.json.gz",
-      "bytes": 213694,
-      "sha256": "b7f3bcb7a3bf5d30fe83f465b9e5e31d31a1547fc1a8c2078b71233de1ce52f1"
+      "bytes": 213763,
+      "sha256": "a46fdadd32e5fb6523aec30c0cff169b78b6e6f870ef42fd704961e87a182a47"
     },
     "alerts": {
       "asset": "alerts.json",
-      "bytes": 140274,
-      "sha256": "97b7c3dd968d7e5b678e28bde86d246d980897fc9ae032bfa468b93451603f9b"
+      "bytes": 140259,
+      "sha256": "74c932d40e9f624360563df3dbb2d12685c71bd17dd01c687161c105e3d5ce23"
     }
   }
 }
